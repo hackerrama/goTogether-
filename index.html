@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoTogether – Travel Together. Save Together.</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #111827;
+    }
+    .leaflet-container {
+      z-index: 1;
+      border-radius: 0.75rem;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .tab-active {
+      background-color: #dc2626;
+      color: #ffffff;
+    }
+    .tab-inactive {
+      color: #d1d5db;
+    }
+    .tab-inactive:hover {
+      background-color: #1f2937;
+      color: #ffffff;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar (Red & Black Theme) -->
+  <header class="bg-gray-950 text-white border-b-2 border-red-600 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <button id="brandHomeBtn" type="button" class="flex items-center gap-3 text-left focus:outline-none">
+          <img src="data:image/png;base64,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" alt="GoTogether Logo" class="w-10 h-10 rounded-full bg-white p-0.5 object-contain border border-red-500 shrink-0" />
+          <div class="leading-tight">
+            <div class="text-base sm:text-lg font-extrabold tracking-tight text-white">Go<span class="text-red-500">Together</span></div>
+            <div class="text-[11px] text-gray-400 hidden sm:block">Travel Together. Save Together.</div>
+          </div>
+        </button>
+
+        <!-- Primary Navigation (Desktop) -->
+        <nav class="hidden md:flex items-center gap-1" aria-label="Main Navigation">
+          <button type="button" data-view="customer" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 tab-active">
+            <i data-lucide="search" class="w-4 h-4"></i> Find Ride
+          </button>
+          <button type="button" data-view="rider" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 tab-inactive">
+            <i data-lucide="bike" class="w-4 h-4"></i> Rider Hub
+            <span id="riderBadgeDesktop" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-red-600 text-white font-bold">2</span>
+          </button>
+          <button type="button" data-view="tracking" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 tab-inactive">
+            <i data-lucide="navigation" class="w-4 h-4"></i> Live Trip
+          </button>
+          <button type="button" data-view="profile" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 tab-inactive">
+            <i data-lucide="user-circle" class="w-4 h-4"></i> Profile
+          </button>
+          <button type="button" data-view="admin" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 tab-inactive">
+            <i data-lucide="shield-check" class="w-4 h-4"></i> Admin Portal
+          </button>
+        </nav>
+
+        <!-- Account / Auth Controls -->
+        <div class="flex items-center gap-2">
+          <span id="activeRolePill" class="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-red-950/80 text-red-300 border border-red-800">
+            <span class="w-2 h-2 rounded-full bg-red-500"></span>
+            <span id="activeUserName">Ramakant Mishra</span>
+          </span>
+          <button id="authModalBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition flex items-center gap-1.5">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span id="authBtnText">Account</span>
+          </button>
+          <button id="mobileMenuBtn" type="button" class="md:hidden p-2 rounded-lg bg-gray-900 hover:bg-gray-800 text-gray-200" aria-label="Toggle Menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobileNav" class="hidden md:hidden pb-3 pt-1 border-t border-gray-800 grid grid-cols-2 gap-1.5">
+        <button type="button" data-view="customer" class="nav-btn-mobile px-3 py-2 rounded-lg text-xs font-semibold text-left flex items-center gap-2 tab-active">
+          <i data-lucide="search" class="w-4 h-4"></i> Find Ride
+        </button>
+        <button type="button" data-view="rider" class="nav-btn-mobile px-3 py-2 rounded-lg text-xs font-semibold text-left flex items-center gap-2 tab-inactive">
+          <i data-lucide="bike" class="w-4 h-4"></i> Rider Hub (<span id="riderBadgeMobile">2</span>)
+        </button>
+        <button type="button" data-view="tracking" class="nav-btn-mobile px-3 py-2 rounded-lg text-xs font-semibold text-left flex items-center gap-2 tab-inactive">
+          <i data-lucide="navigation" class="w-4 h-4"></i> Live Trip
+        </button>
+        <button type="button" data-view="profile" class="nav-btn-mobile px-3 py-2 rounded-lg text-xs font-semibold text-left flex items-center gap-2 tab-inactive">
+          <i data-lucide="user-circle" class="w-4 h-4"></i> Profile
+        </button>
+        <button type="button" data-view="admin" class="nav-btn-mobile col-span-2 px-3 py-2 rounded-lg text-xs font-semibold text-left flex items-center gap-2 tab-inactive">
+          <i data-lucide="shield-check" class="w-4 h-4"></i> Next.js Admin Management Portal
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Pilot Notice Banner -->
+  <div class="bg-red-50 border-b border-red-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-red-900">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded bg-red-600 text-white font-bold uppercase tracking-wider text-[10px]">Ghaziabad Pilot Demo</span>
+        <span>7 Target Corridors · Unified Customer/Rider Account · Interactive Prototype (Demo Pilot Data)</span>
+      </div>
+      <div class="text-red-800 font-medium">JMS Institute of Technology · MCA Mini Project</div>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== VIEW 1: CUSTOMER HOME, RIDE SEARCH & MATCHING RESULTS ==================== -->
+    <section id="view-customer" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Ride Search Form & Pilot Threshold Controls -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="bg-gray-950 text-white px-5 py-4 flex items-center justify-between">
+              <div>
+                <h1 class="text-lg font-bold">Find a Compatible Bike Ride</h1>
+                <p class="text-xs text-gray-400">Road-route matching across 7 Ghaziabad areas</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-red-600/20 border border-red-500/40 text-red-300 text-xs font-semibold">Customer Mode</span>
+            </div>
+
+            <form id="rideSearchForm" class="p-5 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="searchPickup" class="block text-xs font-semibold text-gray-700 mb-1">Pickup Area</label>
+                  <select id="searchPickup" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm font-medium focus:border-red-600 focus:ring-2 focus:ring-red-100 outline-none bg-white"></select>
+                </div>
+                <div>
+                  <label for="searchDrop" class="block text-xs font-semibold text-gray-700 mb-1">Destination Area</label>
+                  <select id="searchDrop" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm font-medium focus:border-red-600 focus:ring-2 focus:ring-red-100 outline-none bg-white"></select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="searchDate" class="block text-xs font-semibold text-gray-700 mb-1">Travel Date</label>
+                  <input id="searchDate" type="date" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-red-600 focus:ring-2 focus:ring-red-100 outline-none" />
+                </div>
+                <div>
+                  <label for="searchTime" class="block text-xs font-semibold text-gray-700 mb-1">Departure Time</label>
+                  <input id="searchTime" type="time" value="08:45" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-red-600 focus:ring-2 focus:ring-red-100 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label for="searchMode" class="block text-xs font-semibold text-gray-700 mb-1">Trip Mode (5 Supported Modes)</label>
+                <select id="searchMode" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm font-medium focus:border-red-600 focus:ring-2 focus:ring-red-100 outline-none bg-white">
+                  <option value="All">All Supported Trip Modes</option>
+                  <option value="Scheduled One-Way">Scheduled One-Way</option>
+                  <option value="Recurring Daily Commute">Recurring Daily Commute</option>
+                  <option value="Return Trip">Return Trip</option>
+                  <option value="Flexible-Time Trip">Flexible-Time Trip</option>
+                  <option value="Near-Term Ride">Near-Term Ride</option>
+                </select>
+              </div>
+
+              <!-- Pilot Threshold Sliders -->
+              <div class="bg-gray-50 rounded-xl p-3.5 border border-gray-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-gray-900 uppercase tracking-wide">Initial Pilot Matching Filters</span>
+                  <button id="resetFiltersBtn" type="button" class="text-xs font-semibold text-red-600 hover:text-red-700">Reset Defaults</button>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <div class="flex justify-between font-medium text-gray-700 mb-1">
+                      <span>Proximity</span><span id="valProx" class="font-bold text-red-600">500 m</span>
+                    </div>
+                    <input id="filterProx" type="range" min="200" max="1000" step="50" value="500" class="w-full accent-red-600" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between font-medium text-gray-700 mb-1">
+                      <span>Time Gap</span><span id="valTime" class="font-bold text-red-600">15 min</span>
+                    </div>
+                    <input id="filterTime" type="range" min="5" max="45" step="5" value="15" class="w-full accent-red-600" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between font-medium text-gray-700 mb-1">
+                      <span>Min Route Overlap</span><span id="valCompat" class="font-bold text-red-600">70%</span>
+                    </div>
+                    <input id="filterCompat" type="range" min="50" max="95" step="5" value="70" class="w-full accent-red-600" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between font-medium text-gray-700 mb-1">
+                      <span>Max Detour</span><span id="valDetour" class="font-bold text-red-600">10 min</span>
+                    </div>
+                    <input id="filterDetour" type="range" min="3" max="20" step="1" value="10" class="w-full accent-red-600" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                  <i data-lucide="route" class="w-4 h-4"></i> Match Road Routes
+                </button>
+                <button id="swapLocationsBtn" type="button" class="px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-semibold text-sm transition" title="Swap Pickup & Destination">
+                  <i data-lucide="arrow-up-down" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Weighted Scoring Legend -->
+          <div class="bg-gray-950 text-white rounded-2xl p-4 border border-gray-800">
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-red-400">Weighted Match Scoring Model</h2>
+              <span class="text-[11px] text-gray-400">Total = 100%</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="bg-gray-900 rounded-xl p-2 border border-gray-800">
+                <div class="text-lg font-extrabold text-red-500">35%</div>
+                <div class="text-[10px] text-gray-300">Route Fit</div>
+              </div>
+              <div class="bg-gray-900 rounded-xl p-2 border border-gray-800">
+                <div class="text-lg font-extrabold text-white">25%</div>
+                <div class="text-[10px] text-gray-300">Pickup/Drop</div>
+              </div>
+              <div class="bg-gray-900 rounded-xl p-2 border border-gray-800">
+                <div class="text-lg font-extrabold text-red-400">20%</div>
+                <div class="text-[10px] text-gray-300">Time Fit</div>
+              </div>
+              <div class="bg-gray-900 rounded-xl p-2 border border-gray-800">
+                <div class="text-lg font-extrabold text-gray-200">20%</div>
+                <div class="text-[10px] text-gray-300">Detour Fit</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Map + Ranked Matching Results -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Interactive Ghaziabad Corridor Map -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm font-bold text-gray-900">Ghaziabad Pilot Corridors Map</h2>
+                <p class="text-xs text-gray-500">Click any marker to inspect corridor · Showing actual route geometry preview</p>
+              </div>
+              <span id="mapRouteSummary" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200">Indirapuram → Kaushambi</span>
+            </div>
+            <div id="searchMap" style="height: 290px;" class="w-full rounded-xl border border-gray-200"></div>
+          </div>
+
+          <!-- Matching Results List -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-gray-900">Ranked Compatible Rides</h2>
+                <p id="matchCountText" class="text-xs text-gray-500">Evaluating pilot thresholds...</p>
+              </div>
+              <span class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700">Sorted by Weighted Score</span>
+            </div>
+            <div id="matchResultsList" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: RIDER HUB (ROUTE PUBLISHING + RIDE REQUESTS) ==================== -->
+    <section id="view-rider" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Publish Planned Route -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <div class="bg-gray-950 text-white px-5 py-4 flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold">Publish a Bike Route</h2>
+              <p class="text-xs text-gray-400">Share your empty pillion seat along Ghaziabad corridors</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-red-600 text-white text-xs font-semibold">Rider Mode</span>
+          </div>
+          <form id="publishRouteForm" class="p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="pubOrigin" class="block text-xs font-semibold text-gray-700 mb-1">Start Area</label>
+                <select id="pubOrigin" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white focus:border-red-600 outline-none"></select>
+              </div>
+              <div>
+                <label for="pubDest" class="block text-xs font-semibold text-gray-700 mb-1">Destination Area</label>
+                <select id="pubDest" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white focus:border-red-600 outline-none"></select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="pubTime" class="block text-xs font-semibold text-gray-700 mb-1">Departure Time</label>
+                <input id="pubTime" type="time" value="08:50" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-red-600 outline-none" required />
+              </div>
+              <div>
+                <label for="pubMode" class="block text-xs font-semibold text-gray-700 mb-1">Trip Mode</label>
+                <select id="pubMode" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white focus:border-red-600 outline-none">
+                  <option value="Scheduled One-Way">Scheduled One-Way</option>
+                  <option value="Recurring Daily Commute">Recurring Daily Commute</option>
+                  <option value="Return Trip">Return Trip</option>
+                  <option value="Flexible-Time Trip">Flexible-Time Trip</option>
+                  <option value="Near-Term Ride">Near-Term Ride</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label for="pubSeats" class="block text-xs font-semibold text-gray-700 mb-1">Pillion Seats</label>
+                <select id="pubSeats" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white focus:border-red-600 outline-none">
+                  <option value="1">1 Seat</option>
+                </select>
+              </div>
+              <div>
+                <label for="pubFuel" class="block text-xs font-semibold text-gray-700 mb-1">Fuel Share (₹)</label>
+                <input id="pubFuel" type="number" min="10" max="150" value="25" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-red-600 outline-none" required />
+              </div>
+              <div>
+                <label for="pubToll" class="block text-xs font-semibold text-gray-700 mb-1">Toll Share (₹)</label>
+                <input id="pubToll" type="number" min="0" max="100" value="0" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-red-600 outline-none" required />
+              </div>
+            </div>
+            <div>
+              <label for="pubVehicle" class="block text-xs font-semibold text-gray-700 mb-1">Verified Two-Wheeler</label>
+              <input id="pubVehicle" type="text" value="Honda Shine 125 · UP14-GT-4021 (Helmet Included)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-red-600 outline-none" required />
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900">
+              <strong>Cost-Sharing Notice:</strong> Displayed contributions cover eligible journey fuel and applicable tolls only. Any commercial fare or platform fee is subject to legal permission review.
+            </div>
+            <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i> Publish Route Schedule
+            </button>
+          </form>
+        </div>
+
+        <!-- Right Column: Incoming Ride Requests + My Published Routes -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-base font-bold text-gray-900">Incoming Ride Requests</h2>
+                <p class="text-xs text-gray-500">Approve or decline customer requests with atomic seat reservation</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-red-50 text-red-700 text-xs font-bold border border-red-200">FCM Live Alerts</span>
+            </div>
+            <div id="rideRequestsList" class="space-y-3"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
+            <h2 class="text-base font-bold text-gray-900 mb-3">Published Routes in Pilot Network</h2>
+            <div id="publishedRoutesList" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: LIVE TRIP TRACKING, TRIP EVENTS & RATINGS ==================== -->
+    <section id="view-tracking" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-gray-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-gray-900">Live Trip Tracking & Safety</h2>
+              <p id="trackingRouteLabel" class="text-xs text-gray-500">Active Booking: Indirapuram → Kaushambi</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="tripStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-gray-900 text-white">Ready to Start</span>
+              <button id="sosBtn" type="button" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> SOS / Report
+              </button>
+            </div>
+          </div>
+
+          <div id="trackingMap" style="height: 320px;" class="w-full rounded-xl border border-gray-200"></div>
+
+          <!-- Trip Progress & Simulation Controls -->
+          <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 space-y-3">
+            <div class="flex items-center justify-between text-xs font-semibold text-gray-700">
+              <span>Corridor Progress</span>
+              <span id="tripProgressPct" class="text-red-600 font-bold">0%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+              <div id="tripProgressBar" class="bg-red-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="startTripBtn" type="button" class="px-4 py-2 rounded-xl bg-gray-950 hover:bg-gray-800 text-white text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i> Start / Resume Trip
+              </button>
+              <button id="pauseTripBtn" type="button" class="px-4 py-2 rounded-xl bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="pause" class="w-3.5 h-3.5"></i> Pause
+              </button>
+              <button id="completeTripBtn" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Mark Completed
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Trip Events Log + Post-Trip Ratings -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
+            <h3 class="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
+              <i data-lucide="activity" class="w-4 h-4 text-red-600"></i> Trip Events & Audit Timeline
+            </h3>
+            <div id="tripEventsList" class="space-y-2.5 max-h-56 overflow-y-auto custom-scroll pr-1"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
+            <h3 class="text-sm font-bold text-gray-900 mb-1">Post-Trip Rating & Feedback</h3>
+            <p class="text-xs text-gray-500 mb-3">Recorded in the <span class="font-semibold text-gray-700">ratings</span> module after trip completion</p>
+            <form id="ratingForm" class="space-y-3">
+              <div class="flex items-center gap-1.5" id="starContainer">
+                <button type="button" data-star="1" class="star-btn p-1.5 rounded-lg bg-red-50 text-red-600 font-bold text-sm">★</button>
+                <button type="button" data-star="2" class="star-btn p-1.5 rounded-lg bg-red-50 text-red-600 font-bold text-sm">★</button>
+                <button type="button" data-star="3" class="star-btn p-1.5 rounded-lg bg-red-50 text-red-600 font-bold text-sm">★</button>
+                <button type="button" data-star="4" class="star-btn p-1.5 rounded-lg bg-red-50 text-red-600 font-bold text-sm">★</button>
+                <button type="button" data-star="5" class="star-btn p-1.5 rounded-lg bg-red-50 text-red-600 font-bold text-sm">★</button>
+                <span id="selectedRatingLabel" class="ml-2 text-xs font-bold text-gray-700">5 / 5 Stars</span>
+              </div>
+              <textarea id="ratingComment" rows="2" placeholder="Share feedback on punctuality, helmet safety, and route adherence..." class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:border-red-600 outline-none"></textarea>
+              <button type="submit" class="w-full bg-gray-950 hover:bg-gray-800 text-white font-bold py-2 px-4 rounded-xl text-xs transition">Submit Rating</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: USER PROFILE & BOOKINGS ==================== -->
+    <section id="view-profile" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <div class="bg-gray-950 text-white p-5 flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-red-600 flex items-center justify-center text-xl font-extrabold text-white shrink-0" id="profileAvatar">RM</div>
+            <div>
+              <h2 class="text-lg font-bold" id="profileName">Ramakant Mishra</h2>
+              <p class="text-xs text-gray-400" id="profileSubtitle">Unified Customer & Rider Account · Ghaziabad</p>
+              <div class="mt-1.5 flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-red-600/20 border border-red-500/40 text-red-300 text-[10px] font-bold">Customer Verified</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">Rider Docs in Private Storage</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-5 space-y-4">
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="bg-gray-50 rounded-xl p-3 border border-gray-200">
+                <div class="text-xl font-extrabold text-gray-900" id="statBookingsCount">1</div>
+                <div class="text-[11px] text-gray-500">My Bookings</div>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-3 border border-gray-200">
+                <div class="text-xl font-extrabold text-red-600" id="statPublishedCount">5</div>
+                <div class="text-[11px] text-gray-500">Pilot Routes</div>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-3 border border-gray-200">
+                <div class="text-xl font-extrabold text-gray-900" id="statRatingsCount">1</div>
+                <div class="text-[11px] text-gray-500">Ratings</div>
+              </div>
+            </div>
+
+            <div class="border-t border-gray-100 pt-4 space-y-2 text-xs">
+              <div class="flex justify-between"><span class="text-gray-500">Institution</span><span class="font-semibold text-gray-900">JMS Institute of Technology (MCA)</span></div>
+              <div class="flex justify-between"><span class="text-gray-500">Auth Provider</span><span class="font-semibold text-gray-900">Supabase Authentication (RBAC + RLS)</span></div>
+              <div class="flex justify-between"><span class="text-gray-500">Registered Bike</span><span class="font-semibold text-gray-900">Honda Shine 125 · UP14-GT-4021</span></div>
+              <div class="flex justify-between"><span class="text-gray-500">DL / RC Documents</span><span class="font-semibold text-emerald-700">Protected Private Bucket</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-gray-900">My Confirmed Bookings & History</h3>
+              <p class="text-xs text-gray-500">Select any active booking to open Live Trip Tracking</p>
+            </div>
+          </div>
+          <div id="myBookingsList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: NEXT.JS-STYLE ADMIN MANAGEMENT PORTAL ==================== -->
+    <section id="view-admin" class="hidden space-y-6">
+      <!-- Admin Header & KPIs -->
+      <div class="bg-gray-950 text-white rounded-2xl p-5 border border-gray-800 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-red-400">Next.js Web Admin Dashboard</span>
+          <h2 class="text-xl font-extrabold mt-0.5">GoTogether Pilot Operations & Governance</h2>
+          <p class="text-xs text-gray-400">Ghaziabad 7-Area Controlled Pilot · Supabase PostgreSQL + PostGIS · RBAC & RLS</p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="bg-gray-900 px-4 py-2.5 rounded-xl border border-gray-800">
+            <div class="text-lg font-extrabold text-red-500">7</div>
+            <div class="text-[10px] text-gray-400">Pilot Areas</div>
+          </div>
+          <div class="bg-gray-900 px-4 py-2.5 rounded-xl border border-gray-800">
+            <div class="text-lg font-extrabold text-white" id="adminRoutesCount">5</div>
+            <div class="text-[10px] text-gray-400">Active Routes</div>
+          </div>
+          <div class="bg-gray-900 px-4 py-2.5 rounded-xl border border-gray-800">
+            <div class="text-lg font-extrabold text-red-400" id="adminBookingsCount">1</div>
+            <div class="text-[10px] text-gray-400">Bookings</div>
+          </div>
+          <div class="bg-gray-900 px-4 py-2.5 rounded-xl border border-gray-800">
+            <div class="text-lg font-extrabold text-emerald-400" id="adminReadinessPct">60%</div>
+            <div class="text-[10px] text-gray-400">Compliance</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 5 Pre-Operation Readiness Checks -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-gray-200 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-gray-900">5 Pre-Operation Readiness Checks</h3>
+            <span class="text-[11px] font-semibold text-red-600">Required Before Launch</span>
+          </div>
+          <div id="complianceChecklist" class="space-y-2"></div>
+        </div>
+
+        <!-- 9 Core Database Modules + Security Architecture -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-gray-200 p-5 space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-gray-900 mb-2">9 Core PostgreSQL + PostGIS Database Modules</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 font-semibold text-gray-800">1. user_profiles</div>
+              <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 font-semibold text-gray-800">2. rider_profiles</div>
+              <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 font-semibold text-gray-800">3. vehicles</div>
+              <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 font-semibold text-gray-800">4. route_schedules</div>
+              <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 font-semibold text-gray-800">5. ride_requests</div>
+              <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 font-semibold text-gray-800">6. matches</div>
+              <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 font-semibold text-gray-800">7. bookings</div>
+              <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 font-semibold text-gray-800">8. trip_events</div>
+              <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 font-semibold text-gray-800">9. ratings</div>
+            </div>
+          </div>
+          <div class="border-t border-gray-100 pt-3">
+            <h3 class="text-sm font-bold text-gray-900 mb-2">Active Security & Moderation Table</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-gray-950 text-white">
+                    <th class="py-2 px-3 rounded-tl-lg">Route Corridor</th>
+                    <th class="py-2 px-3">Rider</th>
+                    <th class="py-2 px-3">Mode</th>
+                    <th class="py-2 px-3">Seats</th>
+                    <th class="py-2 px-3 rounded-tr-lg">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminRoutesTable" class="divide-y divide-gray-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BOOKING CONFIRMATION MODAL ==================== -->
+  <div id="bookingModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-gray-200">
+      <div class="bg-gray-950 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">Confirm Seat Reservation</h3>
+        <button id="closeBookingModal" type="button" class="text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="bookingModalBody" class="p-5 space-y-4 text-sm"></div>
+      <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-200 flex justify-end gap-2">
+        <button id="cancelBookingBtn" type="button" class="px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-700 text-xs font-bold hover:bg-gray-100">Cancel</button>
+        <button id="confirmBookingBtn" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Confirm Booking</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LOGIN & REGISTRATION MODAL ==================== -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-gray-200">
+      <div class="bg-gray-950 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img src="data:image/png;base64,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" alt="GoTogether" class="w-8 h-8 rounded-full bg-white p-0.5 object-contain" />
+          <div>
+            <h3 class="text-sm font-bold">GoTogether Unified Account</h3>
+            <p class="text-[11px] text-gray-400">One account for both Customer & Rider modes</p>
+          </div>
+        </div>
+        <button id="closeAuthModal" type="button" class="text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="authForm" class="p-5 space-y-3.5">
+        <div class="grid grid-cols-2 gap-1 bg-gray-100 p-1 rounded-xl text-xs font-bold">
+          <button id="authTabLogin" type="button" class="py-1.5 rounded-lg bg-red-600 text-white">Sign In</button>
+          <button id="authTabRegister" type="button" class="py-1.5 rounded-lg text-gray-700">Register</button>
+        </div>
+        <div>
+          <label for="authName" class="block text-xs font-semibold text-gray-700 mb-1">Full Name</label>
+          <input id="authName" type="text" value="Ramakant Mishra" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-red-600 outline-none" required />
+        </div>
+        <div>
+          <label for="authPhone" class="block text-xs font-semibold text-gray-700 mb-1">Mobile / Email (Supabase Auth)</label>
+          <input id="authPhone" type="text" value="ramakant.mca@jms.edu.in" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-red-600 outline-none" required />
+        </div>
+        <div class="bg-red-50 border border-red-200 rounded-xl p-2.5 text-[11px] text-red-900">
+          Protected by <strong>Role-Based Access (RBAC)</strong> and PostgreSQL <strong>Row-Level Security (RLS)</strong>.
+        </div>
+        <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-sm transition">Continue to GoTogether</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
+
+  <footer class="bg-gray-950 text-gray-400 border-t border-gray-800 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div><strong class="text-white">GoTogether – Travel Together. Save Together.</strong> · Ghaziabad 7-Area Pilot Prototype</div>
+      <div>JMS Institute of Technology · MCA Mini Project</div>
+    </div>
+  </footer>
+
+  <script>
+    // 1. Tool-Verified Coordinates for the 7 Ghaziabad Pilot Areas
+    const PILOT_AREAS = [
+      { id: "indirapuram", name: "Indirapuram", lat: 28.64685, lng: 77.36821 },
+      { id: "vaishali", name: "Vaishali", lat: 28.6438, lng: 77.3409 },
+      { id: "vasundhara", name: "Vasundhara", lat: 28.6636, lng: 77.3698 },
+      { id: "kaushambi", name: "Kaushambi", lat: 28.6401, lng: 77.3239 },
+      { id: "sahibabad", name: "Sahibabad", lat: 28.6712, lng: 77.3727 },
+      { id: "raj_nagar_ext", name: "Raj Nagar / Raj Nagar Ext.", lat: 28.7034, lng: 77.4272 },
+      { id: "crossings_republik", name: "Crossings Republik", lat: 28.6304, lng: 77.4402 }
+    ];
+
+    const AREA_MAP = Object.fromEntries(PILOT_AREAS.map(a => [a.id, a]));
+
+    // 2. Initial Demo Pilot State
+    const DEFAULT_STATE = {
+      currentView: "customer",
+      user: { name: "Ramakant Mishra", contact: "ramakant.mca@jms.edu.in" },
+      selectedRideForModal: null,
+      selectedRating: 5,
+      activeTripId: "BK-101",
+      tripProgress: 0,
+      tripStatus: "Ready to Start",
+      routes: [
+        {
+          id: "RT-201",
+          rider: "Aarav Sharma",
+          rating: 4.9,
+          vehicle: "Honda SP 125 · UP14-AB-2189",
+          origin: "indirapuram",
+          dest: "kaushambi",
+          time: "08:45",
+          mode: "Recurring Daily Commute",
+          seats: 1,
+          fuelShare: 22,
+          tollShare: 0,
+          proximityM: 280,
+          routeOverlapPct: 92,
+          detourMin: 3,
+          verified: true
+        },
+        {
+          id: "RT-202",
+          rider: "Priya Verma",
+          rating: 4.8,
+          vehicle: "TVS Jupiter 125 · UP14-CD-7741",
+          origin: "vasundhara",
+          dest: "kaushambi",
+          time: "08:52",
+          mode: "Scheduled One-Way",
+          seats: 1,
+          fuelShare: 25,
+          tollShare: 0,
+          proximityM: 420,
+          routeOverlapPct: 84,
+          detourMin: 5,
+          verified: true
+        },
+        {
+          id: "RT-203",
+          rider: "Rohan Chaudhary",
+          rating: 4.7,
+          vehicle: "Bajaj Pulsar 150 · UP14-EF-5510",
+          origin: "indirapuram",
+          dest: "vaishali",
+          time: "08:40",
+          mode: "Near-Term Ride",
+          seats: 1,
+          fuelShare: 18,
+          tollShare: 0,
+          proximityM: 350,
+          routeOverlapPct: 88,
+          detourMin: 4,
+          verified: true
+        },
+        {
+          id: "RT-204",
+          rider: "Neha Tiwari",
+          rating: 4.9,
+          vehicle: "Hero Splendor+ · UP14-GH-9034",
+          origin: "crossings_republik",
+          dest: "indirapuram",
+          time: "08:35",
+          mode: "Return Trip",
+          seats: 1,
+          fuelShare: 32,
+          tollShare: 0,
+          proximityM: 460,
+          routeOverlapPct: 79,
+          detourMin: 7,
+          verified: true
+        },
+        {
+          id: "RT-205",
+          rider: "Vikram Singh",
+          rating: 4.6,
+          vehicle: "Royal Enfield Hunter · UP14-JK-1182",
+          origin: "raj_nagar_ext",
+          dest: "sahibabad",
+          time: "08:55",
+          mode: "Flexible-Time Trip",
+          seats: 1,
+          fuelShare: 35,
+          tollShare: 0,
+          proximityM: 490,
+          routeOverlapPct: 76,
+          detourMin: 8,
+          verified: true
+        }
+      ],
+      rideRequests: [
+        {
+          id: "REQ-301",
+          customer: "Ananya Gupta",
+          route: "Indirapuram → Kaushambi",
+          time: "08:45",
+          mode: "Recurring Daily Commute",
+          matchScore: 91,
+          status: "Pending"
+        },
+        {
+          id: "REQ-302",
+          customer: "Karan Malhotra",
+          route: "Vasundhara → Vaishali",
+          time: "09:00",
+          mode: "Scheduled One-Way",
+          matchScore: 84,
+          status: "Pending"
+        }
+      ],
+      bookings: [
+        {
+          id: "BK-101",
+          routeId: "RT-201",
+          rider: "Aarav Sharma",
+          vehicle: "Honda SP 125 · UP14-AB-2189",
+          origin: "indirapuram",
+          dest: "kaushambi",
+          time: "08:45",
+          mode: "Recurring Daily Commute",
+          costShare: 22,
+          score: 93,
+          status: "Confirmed"
+        }
+      ],
+      tripEvents: [
+        { time: "08:40", label: "Booking BK-101 confirmed via atomic seat reservation", type: "info" },
+        { time: "08:43", label: "Rider Aarav Sharma verified helmet & vehicle checklist", type: "success" }
+      ],
+      ratings: [
+        { id: "RAT-1", rider: "Aarav Sharma", stars: 5, comment: "On-time pickup near Indirapuram Habitat Centre, safe ride." }
+      ],
+      complianceChecks: [
+        { id: "c1", label: "Transport & aggregator regulation review (UP / Motor Vehicles Act)", done: true },
+        { id: "c2", label: "Rider DL & two-wheeler RC verification workflow (Private Storage)", done: true },
+        { id: "c3", label: "Insurance coverage review for shared non-commercial rides", done: true },
+        { id: "c4", label: "Passenger safety planning (SOS trigger, helmet check, live tracking)", done: false },
+        { id: "c5", label: "Privacy assessment & PostgreSQL Row-Level Security audit", done: false }
+      ]
+    };
+
+    let state = loadState();
+    let searchMap = null;
+    let searchLayerGroup = null;
+    let trackingMap = null;
+    let trackingMarker = null;
+    let trackingRouteLine = null;
+    let tripTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("gotogether_demo_state_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.routes)) return parsed;
+        }
+      } catch (e) {
+        // Fallback to in-memory state
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("gotogether_demo_state_v1", JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+
+    function showToast(message, tone = "dark") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      const bg = tone === "danger" ? "bg-red-700" : tone === "success" ? "bg-emerald-700" : "bg-gray-950";
+      el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-semibold border border-white/10 flex items-center gap-2 transition`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 3600);
+    }
+
+    function timeToMinutes(t) {
+      const parts = (t || "08:45").split(":").map(Number);
+      return (parts[0] || 0) * 60 + (parts[1] || 0);
+    }
+
+    // 3. Weighted Scoring Engine (35% Route, 25% Pickup/Drop, 20% Time, 20% Detour)
+    function evaluateRoute(route, query) {
+      const timeDiff = Math.abs(timeToMinutes(route.time) - timeToMinutes(query.time));
+      const sameOrigin = route.origin === query.pickup;
+      const sameDest = route.dest === query.drop;
+
+      // Adjust road-route overlap realistically if corridor matches vs partial overlap
+      const routeCompat = sameOrigin && sameDest
+        ? route.routeOverlapPct
+        : (sameOrigin || sameDest ? Math.max(62, route.routeOverlapPct - 12) : Math.max(52, route.routeOverlapPct - 24));
+
+      const proximityM = sameOrigin ? route.proximityM : Math.min(900, route.proximityM + 140);
+      const detourMin = sameOrigin && sameDest ? route.detourMin : Math.min(18, route.detourMin + 3);
+
+      const passes =
+        route.seats > 0 &&
+        proximityM <= query.maxProx &&
+        timeDiff <= query.maxTime &&
+        routeCompat >= query.minCompat &&
+        detourMin <= query.maxDetour &&
+        (query.mode === "All" || route.mode === query.mode);
+
+      const routeScore = Math.min(100, Math.max(0, routeCompat));
+      const proxScore = Math.max(0, Math.min(100, Math.round(100 - (proximityM / 10))));
+      const timeScore = Math.max(0, Math.min(100, Math.round(100 - timeDiff * 3)));
+      const detourScore = Math.max(0, Math.min(100, Math.round(100 - detourMin * 6)));
+
+      const weightedTotal = Math.round(
+        0.35 * routeScore +
+        0.25 * proxScore +
+        0.20 * timeScore +
+        0.20 * detourScore
+      );
+
+      return {
+        ...route,
+        evalRouteCompat: routeCompat,
+        evalProximityM: proximityM,
+        evalTimeDiff: timeDiff,
+        evalDetourMin: detourMin,
+        weightedTotal,
+        passes,
+        breakdown: { routeScore, proxScore, timeScore, detourScore }
+      };
+    }
+
+    // 4. Populate Area Dropdowns
+    function initAreaSelects() {
+      const selects = ["searchPickup", "searchDrop", "pubOrigin", "pubDest"];
+      selects.forEach(id => {
+        const el = document.getElementById(id);
+        el.innerHTML = PILOT_AREAS.map(a => `<option value="${a.id}">${a.name}</option>`).join("");
+      });
+      document.getElementById("searchPickup").value = "indirapuram";
+      document.getElementById("searchDrop").value = "kaushambi";
+      document.getElementById("pubOrigin").value = "indirapuram";
+      document.getElementById("pubDest").value = "vaishali";
+
+      const today = new Date().toISOString().split("T")[0];
+      document.getElementById("searchDate").value = today;
+    }
+
+    // 5. Initialize Leaflet Maps with Keyless Esri ArcGIS Tiles ({z}/{y}/{x})
+    function initSearchMap() {
+      if (searchMap) return;
+      searchMap = L.map("searchMap").setView([28.658, 77.375], 12);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles &copy; Esri"
+      }).addTo(searchMap);
+      searchLayerGroup = L.layerGroup().addTo(searchMap);
+      updateSearchMap();
+    }
+
+    function updateSearchMap() {
+      if (!searchMap || !searchLayerGroup) return;
+      searchLayerGroup.clearLayers();
+      const pickupId = document.getElementById("searchPickup").value;
+      const dropId = document.getElementById("searchDrop").value;
+      const pArea = AREA_MAP[pickupId];
+      const dArea = AREA_MAP[dropId];
+
+      PILOT_AREAS.forEach(area => {
+        const isPickup = area.id === pickupId;
+        const isDrop = area.id === dropId;
+        const color = isPickup ? "#dc2626" : isDrop ? "#111827" : "#64748b";
+        const marker = L.circleMarker([area.lat, area.lng], {
+          radius: isPickup || isDrop ? 9 : 6,
+          fillColor: color,
+          color: "#ffffff",
+          weight: 2,
+          fillOpacity: 0.95
+        }).addTo(searchLayerGroup);
+        marker.bindPopup(`<strong>${area.name}</strong><br/><span style="font-size:11px;">Ghaziabad Pilot Zone</span>`);
+      });
+
+      if (pArea && dArea && pArea.id !== dArea.id) {
+        const midLat = (pArea.lat + dArea.lat) / 2 + 0.004;
+        const midLng = (pArea.lng + dArea.lng) / 2 - 0.003;
+        L.polyline(
+          [[pArea.lat, pArea.lng], [midLat, midLng], [dArea.lat, dArea.lng]],
+          { color: "#dc2626", weight: 4, opacity: 0.85, dashArray: "8, 6" }
+        ).addTo(searchLayerGroup);
+        searchMap.fitBounds([[pArea.lat, pArea.lng], [dArea.lat, dArea.lng]], { padding: [36, 36], maxZoom: 13 });
+        document.getElementById("mapRouteSummary").textContent = `${pArea.name} → ${dArea.name}`;
+      } else if (pArea) {
+        document.getElementById("mapRouteSummary").textContent = `${pArea.name} (Select distinct destination)`;
+      }
+    }
+
+    function initTrackingMap() {
+      if (trackingMap) {
+        trackingMap.invalidateSize();
+        return;
+      }
+      trackingMap = L.map("trackingMap").setView([28.645, 77.348], 13);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles &copy; Esri"
+      }).addTo(trackingMap);
+      renderTrackingMapState();
+    }
+
+    function getActiveBooking() {
+      return state.bookings.find(b => b.id === state.activeTripId) || state.bookings[0] || null;
+    }
+
+    function renderTrackingMapState() {
+      if (!trackingMap) return;
+      const booking = getActiveBooking();
+      if (!booking) return;
+      const pArea = AREA_MAP[booking.origin] || PILOT_AREAS[0];
+      const dArea = AREA_MAP[booking.dest] || PILOT_AREAS[3];
+      document.getElementById("trackingRouteLabel").textContent = `Active Booking ${booking.id}: ${pArea.name} → ${dArea.name} (${booking.rider})`;
+
+      if (trackingRouteLine) trackingMap.removeLayer(trackingRouteLine);
+      if (trackingMarker) trackingMap.removeLayer(trackingMarker);
+
+      trackingRouteLine = L.polyline([[pArea.lat, pArea.lng], [dArea.lat, dArea.lng]], {
+        color: "#dc2626",
+        weight: 5,
+        opacity: 0.9
+      }).addTo(trackingMap);
+
+      const t = state.tripProgress / 100;
+      const curLat = pArea.lat + (dArea.lat - pArea.lat) * t;
+      const curLng = pArea.lng + (dArea.lng - pArea.lng) * t;
+
+      trackingMarker = L.circleMarker([curLat, curLng], {
+        radius: 10,
+        fillColor: "#111827",
+        color: "#dc2626",
+        weight: 3,
+        fillOpacity: 1
+      }).addTo(trackingMap).bindPopup(`<strong>Live Bike Position</strong><br/>${booking.rider} · ${state.tripProgress}% complete`);
+
+      trackingMap.fitBounds([[pArea.lat, pArea.lng], [dArea.lat, dArea.lng]], { padding: [40, 40], maxZoom: 14 });
+    }
+
+    // 6. Render Matching Results
+    function getSearchQuery() {
+      return {
+        pickup: document.getElementById("searchPickup").value,
+        drop: document.getElementById("searchDrop").value,
+        time: document.getElementById("searchTime").value || "08:45",
+        mode: document.getElementById("searchMode").value,
+        maxProx: Number(document.getElementById("filterProx").value),
+        maxTime: Number(document.getElementById("filterTime").value),
+        minCompat: Number(document.getElementById("filterCompat").value),
+        maxDetour: Number(document.getElementById("filterDetour").value)
+      };
+    }
+
+    function renderMatches() {
+      const query = getSearchQuery();
+      const evaluated = state.routes.map(r => evaluateRoute(r, query)).sort((a, b) => b.weightedTotal - a.weightedTotal);
+      const passing = evaluated.filter(r => r.passes);
+
+      document.getElementById("matchCountText").textContent = `${passing.length} compatible ride(s) meet your pilot thresholds (${evaluated.length} total routes evaluated)`;
+      const listEl = document.getElementById("matchResultsList");
+
+      if (passing.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-6 text-center bg-gray-50 rounded-xl border border-dashed border-gray-300 space-y-2">
+            <div class="text-sm font-bold text-gray-800">No rides match all current pilot thresholds</div>
+            <p class="text-xs text-gray-500">Try widening the proximity, departure-time gap, or switching trip mode to All.</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = passing.map(r => {
+        const origName = AREA_MAP[r.origin]?.name || r.origin;
+        const destName = AREA_MAP[r.dest]?.name || r.dest;
+        const totalShare = r.fuelShare + r.tollShare;
+        return `
+          <div class="border border-gray-200 hover:border-red-400 rounded-xl p-4 transition bg-white shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-sm text-gray-900">${r.rider}</span>
+                  <span class="text-xs font-semibold text-amber-600">★ ${r.rating}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-700">${r.mode}</span>
+                </div>
+                <div class="text-xs text-gray-600 mt-0.5 font-medium">${origName} → ${destName} · Departs ${r.time}</div>
+                <div class="text-[11px] text-gray-400 mt-0.5">${r.vehicle}</div>
+              </div>
+              <div class="text-right">
+                <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold">
+                  ${r.weightedTotal}% Match
+                </div>
+                <div class="text-xs font-bold text-gray-900 mt-1">₹${totalShare} <span class="font-normal text-gray-500">cost share</span></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-gray-100 text-[11px]">
+              <div class="bg-gray-50 rounded-lg px-2.5 py-1.5"><span class="text-gray-500 block">Route (35%)</span><strong class="text-gray-900">${r.evalRouteCompat}% overlap</strong></div>
+              <div class="bg-gray-50 rounded-lg px-2.5 py-1.5"><span class="text-gray-500 block">Proximity (25%)</span><strong class="text-gray-900">${r.evalProximityM} m</strong></div>
+              <div class="bg-gray-50 rounded-lg px-2.5 py-1.5"><span class="text-gray-500 block">Time Gap (20%)</span><strong class="text-gray-900">${r.evalTimeDiff} min</strong></div>
+              <div class="bg-gray-50 rounded-lg px-2.5 py-1.5"><span class="text-gray-500 block">Detour (20%)</span><strong class="text-gray-900">+${r.evalDetourMin} min</strong></div>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] text-emerald-700 font-semibold">${r.seats} pillion seat available · Fuel ₹${r.fuelShare} + Toll ₹${r.tollShare}</span>
+              <button type="button" data-book-id="${r.id}" class="book-ride-btn px-3.5 py-1.5 rounded-lg bg-gray-950 hover:bg-red-600 text-white text-xs font-bold transition">
+                Review & Book Seat
+              </button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    // 7. Render Rider Hub (Requests + Published Routes)
+    function renderRiderHub() {
+      const pendingCount = state.rideRequests.filter(r => r.status === "Pending").length;
+      document.getElementById("riderBadgeDesktop").textContent = String(pendingCount);
+      document.getElementById("riderBadgeMobile").textContent = String(pendingCount);
+
+      const reqList = document.getElementById("rideRequestsList");
+      reqList.innerHTML = state.rideRequests.map(req => {
+        const badgeClass = req.status === "Accepted"
+          ? "bg-emerald-100 text-emerald-800"
+          : req.status === "Declined"
+            ? "bg-gray-200 text-gray-600"
+            : "bg-red-100 text-red-700";
+        return `
+          <div class="border border-gray-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm text-gray-900">${req.customer}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${req.status}</span>
+                <span class="text-[11px] font-bold text-red-600">${req.matchScore}% Match</span>
+              </div>
+              <div class="text-xs text-gray-600 mt-0.5">${req.route} · ${req.time} · ${req.mode}</div>
+            </div>
+            ${req.status === "Pending" ? `
+              <div class="flex gap-2">
+                <button type="button" data-req-action="accept" data-req-id="${req.id}" class="req-action-btn px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Accept</button>
+                <button type="button" data-req-action="decline" data-req-id="${req.id}" class="req-action-btn px-3 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-xs font-bold">Decline</button>
+              </div>` : ""}
+          </div>`;
+      }).join("");
+
+      const pubList = document.getElementById("publishedRoutesList");
+      pubList.innerHTML = state.routes.map(r => {
+        const orig = AREA_MAP[r.origin]?.name || r.origin;
+        const dest = AREA_MAP[r.dest]?.name || r.dest;
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-gray-50 border border-gray-200 text-xs">
+            <div>
+              <span class="font-bold text-gray-900">${orig} → ${dest}</span>
+              <span class="text-gray-500"> · ${r.time} · ${r.rider} (${r.mode})</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-red-600">₹${r.fuelShare + r.tollShare}</span>
+              <span class="px-2 py-0.5 rounded-full ${r.seats > 0 ? "bg-emerald-100 text-emerald-800" : "bg-gray-200 text-gray-600"} font-bold">${r.seats} seat(s)</span>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    // 8. Render Live Trip Events & Profile Bookings
+    function renderTrackingPanel() {
+      document.getElementById("tripStatusBadge").textContent = state.tripStatus;
+      document.getElementById("tripProgressPct").textContent = `${state.tripProgress}%`;
+      document.getElementById("tripProgressBar").style.width = `${state.tripProgress}%`;
+
+      const eventsEl = document.getElementById("tripEventsList");
+      eventsEl.innerHTML = state.tripEvents.slice().reverse().map(ev => {
+        const dot = ev.type === "danger" ? "bg-red-600" : ev.type === "success" ? "bg-emerald-600" : "bg-gray-900";
+        return `
+          <div class="flex items-start gap-2.5 text-xs p-2.5 rounded-xl bg-gray-50 border border-gray-200">
+            <span class="w-2.5 h-2.5 rounded-full ${dot} mt-1 shrink-0"></span>
+            <div>
+              <div class="font-semibold text-gray-900">${ev.label}</div>
+              <div class="text-[10px] text-gray-500">${ev.time}</div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderProfile() {
+      const initials = state.user.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase() || "GT";
+      document.getElementById("profileAvatar").textContent = initials;
+      document.getElementById("profileName").textContent = state.user.name;
+      document.getElementById("activeUserName").textContent = state.user.name;
+      document.getElementById("statBookingsCount").textContent = String(state.bookings.length);
+      document.getElementById("statPublishedCount").textContent = String(state.routes.length);
+      document.getElementById("statRatingsCount").textContent = String(state.ratings.length);
+
+      const listEl = document.getElementById("myBookingsList");
+      listEl.innerHTML = state.bookings.map(b => {
+        const orig = AREA_MAP[b.origin]?.name || b.origin;
+        const dest = AREA_MAP[b.dest]?.name || b.dest;
+        return `
+          <div class="border border-gray-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm text-gray-900">${orig} → ${dest}</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">${b.status}</span>
+              </div>
+              <div class="text-xs text-gray-600 mt-0.5">${b.id} · Rider: ${b.rider} · Departs ${b.time} · ₹${b.costShare} cost share</div>
+            </div>
+            <button type="button" data-track-booking="${b.id}" class="track-booking-btn px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">
+              Open Live Trip
+            </button>
+          </div>`;
+      }).join("");
+    }
+
+    // 9. Render Admin Portal
+    function renderAdmin() {
+      document.getElementById("adminRoutesCount").textContent = String(state.routes.length);
+      document.getElementById("adminBookingsCount").textContent = String(state.bookings.length);
+      const doneCount = state.complianceChecks.filter(c => c.done).length;
+      const pct = Math.round((doneCount / state.complianceChecks.length) * 100);
+      document.getElementById("adminReadinessPct").textContent = `${pct}%`;
+
+      document.getElementById("complianceChecklist").innerHTML = state.complianceChecks.map(c => `
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border ${c.done ? "bg-emerald-50/70 border-emerald-200" : "bg-gray-50 border-gray-200"} cursor-pointer text-xs">
+          <input type="checkbox" data-compliance-id="${c.id}" class="compliance-cb mt-0.5 accent-red-600" ${c.done ? "checked" : ""} />
+          <span class="${c.done ? "text-gray-900 font-semibold" : "text-gray-700"}">${c.label}</span>
+        </label>`).join("");
+
+      document.getElementById("adminRoutesTable").innerHTML = state.routes.map(r => {
+        const orig = AREA_MAP[r.origin]?.name || r.origin;
+        const dest = AREA_MAP[r.dest]?.name || r.dest;
+        return `
+          <tr class="hover:bg-gray-50">
+            <td class="py-2.5 px-3 font-semibold text-gray-900">${orig} → ${dest}</td>
+            <td class="py-2.5 px-3 text-gray-700">${r.rider}</td>
+            <td class="py-2.5 px-3 text-gray-600">${r.mode}</td>
+            <td class="py-2.5 px-3 font-bold ${r.seats > 0 ? "text-emerald-700" : "text-red-600"}">${r.seats}</td>
+            <td class="py-2.5 px-3">
+              <button type="button" data-admin-toggle="${r.id}" class="admin-toggle-btn text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gray-900 hover:bg-red-600 text-white transition">
+                ${r.seats > 0 ? "Pause" : "Reopen"}
+              </button>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    // 10. View Switcher
+    function switchView(viewName) {
+      state.currentView = viewName;
+      ["customer", "rider", "tracking", "profile", "admin"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName);
+      });
+
+      document.querySelectorAll(".nav-btn, .nav-btn-mobile").forEach(btn => {
+        const active = btn.dataset.view === viewName;
+        btn.classList.toggle("tab-active", active);
+        btn.classList.toggle("tab-inactive", !active);
+      });
+
+      document.getElementById("mobileNav").classList.add("hidden");
+
+      if (viewName === "customer") {
+        setTimeout(() => {
+          initSearchMap();
+          if (searchMap) searchMap.invalidateSize();
+          updateSearchMap();
+        }, 60);
+      } else if (viewName === "tracking") {
+        setTimeout(() => {
+          initTrackingMap();
+          renderTrackingMapState();
+        }, 60);
+      }
+      saveState();
+    }
+
+    // 11. Booking Modal Flow
+    function openBookingModal(routeId) {
+      const query = getSearchQuery();
+      const route = state.routes.find(r => r.id === routeId);
+      if (!route) return;
+      const evaluated = evaluateRoute(route, query);
+      state.selectedRideForModal = evaluated;
+
+      const orig = AREA_MAP[route.origin]?.name || route.origin;
+      const dest = AREA_MAP[route.dest]?.name || route.dest;
+      const totalShare = route.fuelShare + route.tollShare;
+
+      document.getElementById("bookingModalBody").innerHTML = `
+        <div class="bg-gray-50 rounded-xl p-3.5 border border-gray-200 space-y-1.5">
+          <div class="flex justify-between"><span class="text-gray-500">Corridor</span><strong class="text-gray-900">${orig} → ${dest}</strong></div>
+          <div class="flex justify-between"><span class="text-gray-500">Rider</span><strong class="text-gray-900">${route.rider} (★ ${route.rating})</strong></div>
+          <div class="flex justify-between"><span class="text-gray-500">Vehicle</span><strong class="text-gray-900">${route.vehicle}</strong></div>
+          <div class="flex justify-between"><span class="text-gray-500">Departure & Mode</span><strong class="text-gray-900">${route.time} · ${route.mode}</strong></div>
+          <div class="flex justify-between"><span class="text-gray-500">Weighted Match Score</span><strong class="text-red-600">${evaluated.weightedTotal}%</strong></div>
+        </div>
+        <div class="bg-red-50 rounded-xl p-3.5 border border-red-200 space-y-1 text-xs">
+          <div class="font-bold text-red-900">Transparent Cost-Sharing Breakdown</div>
+          <div class="flex justify-between text-red-900"><span>Eligible Fuel Contribution</span><strong>₹${route.fuelShare}</strong></div>
+          <div class="flex justify-between text-red-900"><span>Applicable Tolls</span><strong>₹${route.tollShare}</strong></div>
+          <div class="flex justify-between border-t border-red-200 pt-1 font-extrabold text-red-950"><span>Total Displayed Pre-Booking</span><span>₹${totalShare}</span></div>
+          <p class="text-[11px] text-red-800 pt-1">Any paid service, commercial fare, or platform fee is subject to prior legal permission review.</p>
+        </div>`;
+
+      document.getElementById("bookingModal").classList.remove("hidden");
+    }
+
+    function renderAll() {
+      renderMatches();
+      renderRiderHub();
+      renderTrackingPanel();
+      renderProfile();
+      renderAdmin();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // 12. Event Listeners
+    document.addEventListener("DOMContentLoaded", () => {
+      initAreaSelects();
+
+      // Navigation clicks
+      document.querySelectorAll(".nav-btn, .nav-btn-mobile").forEach(btn => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+      document.getElementById("brandHomeBtn").addEventListener("click", () => switchView("customer"));
+      document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+        document.getElementById("mobileNav").classList.toggle("hidden");
+      });
+
+      // Search form & sliders
+      ["filterProx", "filterTime", "filterCompat", "filterDetour"].forEach(id => {
+        document.getElementById(id).addEventListener("input", () => {
+          document.getElementById("valProx").textContent = `${document.getElementById("filterProx").value} m`;
+          document.getElementById("valTime").textContent = `${document.getElementById("filterTime").value} min`;
+          document.getElementById("valCompat").textContent = `${document.getElementById("filterCompat").value}%`;
+          document.getElementById("valDetour").textContent = `${document.getElementById("filterDetour").value} min`;
+          renderMatches();
+        });
+      });
+
+      ["searchPickup", "searchDrop", "searchTime", "searchMode"].forEach(id => {
+        document.getElementById(id).addEventListener("change", () => {
+          updateSearchMap();
+          renderMatches();
+        });
+      });
+
+      document.getElementById("rideSearchForm").addEventListener("submit", e => {
+        e.preventDefault();
+        updateSearchMap();
+        renderMatches();
+        showToast("Road-route matching updated using 35/25/20/20 weighted scores.");
+      });
+
+      document.getElementById("swapLocationsBtn").addEventListener("click", () => {
+        const p = document.getElementById("searchPickup");
+        const d = document.getElementById("searchDrop");
+        const tmp = p.value;
+        p.value = d.value;
+        d.value = tmp;
+        updateSearchMap();
+        renderMatches();
+      });
+
+      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+        document.getElementById("filterProx").value = 500;
+        document.getElementById("filterTime").value = 15;
+        document.getElementById("filterCompat").value = 70;
+        document.getElementById("filterDetour").value = 10;
+        document.getElementById("valProx").textContent = "500 m";
+        document.getElementById("valTime").textContent = "15 min";
+        document.getElementById("valCompat").textContent = "70%";
+        document.getElementById("valDetour").textContent = "10 min";
+        document.getElementById("searchMode").value = "All";
+        renderMatches();
+        showToast("Pilot thresholds reset to 500m · 15m · 70% · 10m.");
+      });
+
+      // Delegated clicks for Book Ride, Rider Requests, Profile Tracking, Admin Controls
+      document.getElementById("matchResultsList").addEventListener("click", e => {
+        const btn = e.target.closest(".book-ride-btn");
+        if (btn) openBookingModal(btn.dataset.bookId);
+      });
+
+      document.getElementById("closeBookingModal").addEventListener("click", () => {
+        document.getElementById("bookingModal").classList.add("hidden");
+      });
+      document.getElementById("cancelBookingBtn").addEventListener("click", () => {
+        document.getElementById("bookingModal").classList.add("hidden");
+      });
+
+      document.getElementById("confirmBookingBtn").addEventListener("click", () => {
+        const chosen = state.selectedRideForModal;
+        if (!chosen) return;
+        const routeObj = state.routes.find(r => r.id === chosen.id);
+        if (!routeObj || routeObj.seats < 1) {
+          showToast("Seat already reserved. Please select another ride.", "danger");
+          document.getElementById("bookingModal").classList.add("hidden");
+          return;
+        }
+        routeObj.seats -= 1;
+        const newBkId = `BK-${101 + state.bookings.length}`;
+        state.bookings.unshift({
+          id: newBkId,
+          routeId: routeObj.id,
+          rider: routeObj.rider,
+          vehicle: routeObj.vehicle,
+          origin: routeObj.origin,
+          dest: routeObj.dest,
+          time: routeObj.time,
+          mode: routeObj.mode,
+          costShare: routeObj.fuelShare + routeObj.tollShare,
+          score: chosen.weightedTotal,
+          status: "Confirmed"
+        });
+        state.activeTripId = newBkId;
+        state.tripProgress = 0;
+        state.tripStatus = "Confirmed & Ready";
+        state.tripEvents.push({
+          time: new Date().toTimeString().slice(0, 5),
+          label: `Seat reserved (${newBkId}) with ${routeObj.rider} — FCM confirmation sent`,
+          type: "success"
+        });
+        document.getElementById("bookingModal").classList.add("hidden");
+        saveState();
+        renderAll();
+        showToast(`Booking ${newBkId} confirmed! Switching to Live Trip Tracking.`, "success");
+        switchView("tracking");
+      });
+
+      // Publish Route Form
+      document.getElementById("publishRouteForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const origin = document.getElementById("pubOrigin").value;
+        const dest = document.getElementById("pubDest").value;
+        if (origin === dest) {
+          showToast("Start area and destination area must be different.", "danger");
+          return;
+        }
+        const newRoute = {
+          id: `RT-${201 + state.routes.length}`,
+          rider: state.user.name,
+          rating: 5.0,
+          vehicle: document.getElementById("pubVehicle").value.trim(),
+          origin,
+          dest,
+          time: document.getElementById("pubTime").value,
+          mode: document.getElementById("pubMode").value,
+          seats: Number(document.getElementById("pubSeats").value),
+          fuelShare: Number(document.getElementById("pubFuel").value),
+          tollShare: Number(document.getElementById("pubToll").value),
+          proximityM: 250,
+          routeOverlapPct: 94,
+          detourMin: 3,
+          verified: true
+        };
+        state.routes.unshift(newRoute);
+        saveState();
+        renderAll();
+        showToast(`Route ${newRoute.id} published to Ghaziabad pilot network!`, "success");
+      });
+
+      // Rider Request Actions
+      document.getElementById("rideRequestsList").addEventListener("click", e => {
+        const btn = e.target.closest(".req-action-btn");
+        if (!btn) return;
+        const req = state.rideRequests.find(r => r.id === btn.dataset.reqId);
+        if (!req) return;
+        req.status = btn.dataset.reqAction === "accept" ? "Accepted" : "Declined";
+        saveState();
+        renderRiderHub();
+        showToast(`Request from ${req.customer} ${req.status.toLowerCase()}. FCM alert dispatched.`, req.status === "Accepted" ? "success" : "dark");
+      });
+
+      // Live Trip Controls
+      document.getElementById("startTripBtn").addEventListener("click", () => {
+        if (tripTimer) clearInterval(tripTimer);
+        if (state.tripProgress >= 100) state.tripProgress = 0;
+        state.tripStatus = "In Progress";
+        state.tripEvents.push({ time: new Date().toTimeString().slice(0, 5), label: "Live GPS trip tracking started along road corridor", type: "info" });
+        renderTrackingPanel();
+        tripTimer = setInterval(() => {
+          state.tripProgress = Math.min(100, state.tripProgress + 10);
+          if (state.tripProgress >= 100) {
+            clearInterval(tripTimer);
+            tripTimer = null;
+            state.tripStatus = "Completed";
+            state.tripEvents.push({ time: new Date().toTimeString().slice(0, 5), label: "Trip completed safely at destination", type: "success" });
+            showToast("Trip completed! You can now submit your rating.", "success");
+          }
+          renderTrackingPanel();
+          renderTrackingMapState();
+          saveState();
+        }, 900);
+      });
+
+      document.getElementById("pauseTripBtn").addEventListener("click", () => {
+        if (tripTimer) {
+          clearInterval(tripTimer);
+          tripTimer = null;
+          state.tripStatus = "Paused";
+          renderTrackingPanel();
+          saveState();
+        }
+      });
+
+      document.getElementById("completeTripBtn").addEventListener("click", () => {
+        if (tripTimer) {
+          clearInterval(tripTimer);
+          tripTimer = null;
+        }
+        state.tripProgress = 100;
+        state.tripStatus = "Completed";
+        state.tripEvents.push({ time: new Date().toTimeString().slice(0, 5), label: "Trip marked completed by commuter", type: "success" });
+        renderTrackingPanel();
+        renderTrackingMapState();
+        saveState();
+        showToast("Trip marked completed.", "success");
+      });
+
+      document.getElementById("sosBtn").addEventListener("click", () => {
+        state.tripEvents.push({
+          time: new Date().toTimeString().slice(0, 5),
+          label: "SOS / Safety report logged — Admin support & audit log alerted",
+          type: "danger"
+        });
+        renderTrackingPanel();
+        saveState();
+        showToast("Safety alert logged in trip_events & admin support queue.", "danger");
+      });
+
+      // Star Rating Selector & Submit
+      document.getElementById("starContainer").addEventListener("click", e => {
+        const btn = e.target.closest(".star-btn");
+        if (!btn) return;
+        state.selectedRating = Number(btn.dataset.star);
+        document.querySelectorAll(".star-btn").forEach(b => {
+          const active = Number(b.dataset.star) <= state.selectedRating;
+          b.classList.toggle("bg-red-50", active);
+          b.classList.toggle("text-red-600", active);
+          b.classList.toggle("bg-gray-100", !active);
+          b.classList.toggle("text-gray-400", !active);
+        });
+        document.getElementById("selectedRatingLabel").textContent = `${state.selectedRating} / 5 Stars`;
+      });
+
+      document.getElementById("ratingForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const comment = document.getElementById("ratingComment").value.trim() || "Smooth shared bike commute.";
+        const activeBk = getActiveBooking();
+        state.ratings.unshift({
+          id: `RAT-${state.ratings.length + 1}`,
+          rider: activeBk ? activeBk.rider : "Rider",
+          stars: state.selectedRating,
+          comment
+        });
+        document.getElementById("ratingComment").value = "";
+        saveState();
+        renderProfile();
+        showToast(`Saved ${state.selectedRating}-star rating to ratings module.`, "success");
+      });
+
+      // Profile -> Track Booking
+      document.getElementById("myBookingsList").addEventListener("click", e => {
+        const btn = e.target.closest(".track-booking-btn");
+        if (!btn) return;
+        state.activeTripId = btn.dataset.trackBooking;
+        state.tripProgress = 0;
+        state.tripStatus = "Ready to Start";
+        switchView("tracking");
+      });
+
+      // Admin Compliance Checkboxes & Route Moderation
+      document.getElementById("complianceChecklist").addEventListener("change", e => {
+        const cb = e.target.closest(".compliance-cb");
+        if (!cb) return;
+        const item = state.complianceChecks.find(c => c.id === cb.dataset.complianceId);
+        if (item) {
+          item.done = cb.checked;
+          saveState();
+          renderAdmin();
+        }
+      });
+
+      document.getElementById("adminRoutesTable").addEventListener("click", e => {
+        const btn = e.target.closest(".admin-toggle-btn");
+        if (!btn) return;
+        const route = state.routes.find(r => r.id === btn.dataset.adminToggle);
+        if (!route) return;
+        route.seats = route.seats > 0 ? 0 : 1;
+        saveState();
+        renderAll();
+        showToast(`Admin updated ${route.id} seat status (${route.seats} available).`);
+      });
+
+      // Auth Modal
+      document.getElementById("authModalBtn").addEventListener("click", () => {
+        document.getElementById("authModal").classList.remove("hidden");
+      });
+      document.getElementById("closeAuthModal").addEventListener("click", () => {
+        document.getElementById("authModal").classList.add("hidden");
+      });
+      document.getElementById("authTabLogin").addEventListener("click", () => {
+        document.getElementById("authTabLogin").className = "py-1.5 rounded-lg bg-red-600 text-white";
+        document.getElementById("authTabRegister").className = "py-1.5 rounded-lg text-gray-700";
+      });
+      document.getElementById("authTabRegister").addEventListener("click", () => {
+        document.getElementById("authTabRegister").className = "py-1.5 rounded-lg bg-red-600 text-white";
+        document.getElementById("authTabLogin").className = "py-1.5 rounded-lg text-gray-700";
+      });
+      document.getElementById("authForm").addEventListener("submit", e => {
+        e.preventDefault();
+        state.user.name = document.getElementById("authName").value.trim() || "Ramakant Mishra";
+        state.user.contact = document.getElementById("authPhone").value.trim();
+        document.getElementById("authModal").classList.add("hidden");
+        saveState();
+        renderProfile();
+        showToast(`Signed in as ${state.user.name} (Unified Customer + Rider Account).`, "success");
+      });
+
+      // Initial render & map boot
+      renderAll();
+      switchView("customer");
+    });
+  </script>
+</body>
+</html>
